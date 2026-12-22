@@ -222,8 +222,10 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+# Microsoft Office temporary lock files (Word / Excel / PowerPoint)
+~$*
 
-# Machine_Translator project data & checkpoints (run scripts/download_iwslt15.py locally)
+# Machine_Translator project data & checkpoints (run scripts/download_legal_phomt.py locally)
 data/raw/*
 !data/raw/.gitkeep
 data/processed/*
