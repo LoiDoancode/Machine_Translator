@@ -1,7 +1,7 @@
 # ADR Log — Machine_Translator (MT)
 
 > **Mã:** MT-DOC-02 | **Phiên bản:** 0.1.0 | **Ngày:** 2026-12-22 | **Trạng thái:** 🟡 Draft
-> **Lịch sử bump:** 0.1.0 (2026-12-22, tạo mới): đóng khung 3 ADR nền tảng đã có sẵn trong `README.md` và `docs/Phan_cong_nhiem_vu_Transformer_from_Scratch.md`.
+> **Lịch sử bump:** 0.1.0→0.2.0 (2026-12-22, đồng bộ `scripts/download_legal_phomt.py` & phản hồi bỏ `EnViT5`): thêm `ADR-MT-004` (chọn nguồn dữ liệu streaming `KietReal/Vietnamese-English-translation` thay thế IWSLT'15 làm nguồn chính) và ghi chú loại `EnViT5` ở `ADR-MT-001`. Loại 2 theo `CLAUDE.md` §L4.
 > **Depends On:** [glossary.md](glossary.md)
 > **Nguồn:** `README.md`, `docs/Phan_cong_nhiem_vu_Transformer_from_Scratch.md`
 
@@ -23,7 +23,7 @@ Dự án cần giải quyết đồng thời hai mục tiêu: (1) cả 3 thành 
 | (c) Chỉ dùng API dịch đám mây bên thứ ba | Gọi API ngoài | Loại — không đáp ứng yêu cầu tự chủ/offline bảo mật cho văn bản Luật & Hành chính |
 
 ### Quyết định
-Xây dựng hoàn chỉnh Transformer Encoder–Decoder từ đầu trong `src/model/` bằng PyTorch, đồng thời giữ lộ trình đối chiếu với mô hình tiền huấn luyện (`EnViT5`, `VinAI-v2`, `TranslateGemma`) qua `benchmark_models.py`.
+Xây dựng hoàn chỉnh Transformer Encoder–Decoder từ đầu trong `src/model/` bằng PyTorch, đồng thời giữ lộ trình đối chiếu với mô hình tiền huấn luyện (`vinai/vinai-translate-en2vi-v2`, `TranslateGemma 4B/12B`) qua `benchmark_models.py` *(cập nhật 2026-12-22: chủ dự án loại bỏ `EnViT5`)*.
 
 ### Hệ quả
 - **Tích cực:** Cả nhóm hiểu sâu từng tầng Attention, Mask, Encoder, Decoder, Noam LR, Beam Search; vẫn có hệ quy chiếu chất lượng cao ở giai đoạn nâng cấp.
@@ -76,6 +76,30 @@ Chia module trong `src/model/` theo đúng bảng phân công và khóa Hợp đ
 - **Tiêu cực:** Nếu đổi shape hoặc chữ ký hàm ở một module (vd `MultiHeadAttention` hoặc `Padding Mask`), phải đồng bộ ngay các module gọi nó và cập nhật tài liệu hợp đồng.
 - **Ràng buộc mới bắt buộc:** Thay đổi trong `src/model/` phải qua `pytest tests/` và review chéo giữa các thành viên.
 - **Liên quan:** `GLOSS-MT-005`, `ADR-MT-001`.
+
+---
+
+## ADR-MT-004: Dùng streaming subset từ `KietReal/Vietnamese-English-translation` (PhoMT + MTet + Luật) thay IWSLT'15
+**Trạng thái:** Accepted (chọn Lựa chọn 2, 2026-12-22) | **Ngày:** 2026-12-22
+
+### Bối cảnh
+`IWSLT 2015` (TED Talks, ~133K câu) là văn nói cũ, thiếu thuật ngữ Luật pháp & Hành chính Nhà nước (`Decree`, `Circular`, `shall`, `force majeure`). Trong khi đó, tải toàn bộ PhoMT/MTet (nhiều GB) quá nặng cho máy cá nhân và không kịp tiến độ 5 ngày.
+
+### Phương án đã xem xét
+| Phương án | Mô tả | Đánh giá |
+|---|---|---|
+| (a) Streaming subset từ `KietReal/Vietnamese-English-translation` (`150K train / 2K val / 2K test` + tách `legal_test`) | Lọc Unicode NFC, HTML, dedup, tỷ lệ EN/VI `[0.4, 2.5]` qua `scripts/download_legal_phomt.py` | **Chọn** — dữ liệu mới, có văn bản Luật/Hành chính, nhẹ, chạy kịp 5 ngày |
+| (b) Chỉ dùng `IWSLT 2015` | Phụ đề TED Talks (~133K câu) | Giữ `scripts/download_iwslt15.py` làm dự phòng, không làm nguồn chính |
+| (c) Tải toàn bộ 6.46M dòng về ổ cứng | Lưu trọn PhoMT + MTet + Luật | Loại — tốn ổ cứng và thời gian huấn luyện vượt khung 5 ngày |
+
+### Quyết định
+Sử dụng `scripts/download_legal_phomt.py` (`streaming=True`) làm pipeline tải dữ liệu chính cho cả 3 thành viên; giữ `data/raw/*` và `data/processed/*` trong `.gitignore`.
+
+### Hệ quả
+- **Tích cực:** Dữ liệu mới, có sẵn tập `legal_test.en/.vi` chấm `Term Accuracy` (`GLOSS-MT-007`), mỗi thành viên tự chạy 1 lệnh có dữ liệu đồng nhất.
+- **Tiêu cực:** Phụ thuộc kết nối Hugging Face khi chạy lần đầu và tốc độ lọc streaming.
+- **Ràng buộc mới bắt buộc:** Logic làm sạch/lọc (`clean_text`, `is_valid_pair`, `is_legal_sentence`, `extract_pair`, `collect_split`) có unit test Tầng A tại `tests/test_download_legal_phomt.py`.
+- **Liên quan:** `GLOSS-MT-007`, `ADR-MT-001`, `ADR-MT-002`.
 
 ---
 

@@ -19,7 +19,7 @@
 - Tài liệu Word báo cáo/đề xuất gốc trong `docs/`:
   - `De_xuat_Du_an_Dich_may_Anh_Viet.docx`
   - `Transformer_from_Scratch.docx`
-  - `Finetune_EnViT5.docx`
+  - `Finetune_VinAI_Translate_v2.docx`
   - `Phan_cong_nhiem_vu_Transformer_from_Scratch.docx`
 
 > **Đang tiếp tục việc dở?** Đọc **[HANDOFF.md](HANDOFF.md)** trước — trạng thái phiên gần nhất, việc đang dở, việc kế tiếp. File ngắn, sống-ngắn; nguồn sự thật đầy đủ vẫn là [`roadmap.md`](roadmap.md) `§TODO`.
