@@ -19,8 +19,13 @@ Chi tiết phân công 3 thành viên (Hoàng Lâm Tùng, Doãn Duy Lợi, Hoàn
 
 - [x] **🟢 Khởi tạo khung tài liệu & quy tắc agent (Sprint 0)** — ✅ **code+verify 2026-12-22** (`CLAUDE.md`, `AGENT.md`, `docs/`): đưa `CLAUDE.md` và `AGENT.md` ra gốc repo, khởi tạo Tier 0 (`docs/README.md`, `glossary.md`, `adr-log.md`, `context-map.md`, `roadmap.md`, `HANDOFF.md`) theo mức S / O7-B và dọn bỏ `claude.general/`.
       **Verify:** kiểm tra danh sách file + không còn placeholder `<PROJ>` + link nội bộ hợp lệ.
-- [ ] **🟡 Chạy xác nhận bộ test Tầng A (`pytest tests/`)** — ⬜ chưa làm (`tests/`): chạy toàn bộ unit test hiện có để xác lập baseline xanh trước khi sửa code mới.
-- [ ] **🟡 Rà soát & cập nhật `.gitignore` cho file tạm Word (`~$*.docx`)** — ⬜ chưa làm (`.gitignore`): hiện `git status` đang báo các file lock tạm `docs/~$*.docx` khi mở Word.
+- [x] **🟡 Rà soát & cập nhật `.gitignore` cho file tạm Word (`~$*.docx`)** — ✅ **code+verify 2026-12-22** (`.gitignore`, PR #3 `0bcbc93`, merge `ef9b7d4`): đã thêm quy tắc `~$*` cùng luật bỏ qua `data/raw/*`, `data/processed/*`, `checkpoints/`, `*.pt`.
+      **Verify:** `git show --stat 0bcbc93` → `.gitignore | 3 +++`.
+- [x] **🟡 Chạy xác nhận bộ test Tầng A (`python -m pytest tests/ -v`)** — ✅ **code+verify 2026-12-22** (`tests/`): bổ sung 5 unit test thuần CPU cho `scripts/download_legal_phomt.py` (`tests/test_download_legal_phomt.py`) và chạy toàn bộ bộ test Tầng A.
+      **Verify:** `$env:PYTHONPATH="."; python -m pytest tests/ -v` → `5 passed, 3 skipped in 3.28s` (3 test khung của `src/model/` đang `@pytest.mark.skip` chờ triển khai).
+- [x] **🟡 Đồng bộ `AGENT.md` §9, Tier 0 / `ADR-MT-004` & pipeline dữ liệu mới** — ✅ **code+verify 2026-12-22** (`SETUP_GUIDE.txt`, `README.md`, `docs/README.md`, `docs/adr-log.md`, `scripts/download_legal_phomt.py`): đổi tên `HUONG_DAN_CAI_DAT.txt` → `SETUP_GUIDE.txt` (ASCII tiếng Anh theo §9); sửa liên kết `Finetune_EnViT5.docx` → `Finetune_VinAI_Translate_v2.docx` trong `docs/README.md`; ghi nhận `ADR-MT-004` (streaming `KietReal/Vietnamese-English-translation`: `PhoMT + MTet + Luật`) và cập nhật ghi chú bỏ `EnViT5` ở `ADR-MT-001`.
+      **Verify:** `python -m pytest tests/ -v` → `5 passed, 3 skipped in 3.28s`.
+- [ ] **🟡 Triển khai lõi Transformer theo phân công 3 thành viên (Ngày 1–2)** — ⬜ chưa làm (`src/data/*`, `src/model/*`): hoàn thiện code để bỏ `@pytest.mark.skip` ở `test_attention_masks.py`, `test_encoder.py`, `test_decoder_transformer.py`.
 
 ## Đọc tiếp
 - [HANDOFF.md](HANDOFF.md) — trạng thái phiên gần nhất.

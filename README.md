@@ -16,7 +16,7 @@ Dự án xây dựng mô hình **Transformer Encoder–Decoder từ đầu bằn
 - `docs/Finetune_VinAI_Translate_v2.docx` — Hướng dẫn chi tiết Cải tiến 2 (V2): Fine-tuning `vinai/vinai-translate-en2vi-v2` (mBART 448M, max 1024 token) cho Luật pháp & Hành chính
 
 ## Cài đặt nhanh & Tải dữ liệu mới (PhoMT + MTet + Luật)
-Xem hướng dẫn từng bước tại `HUONG_DAN_CAI_DAT.txt`:
+Xem hướng dẫn từng bước tại `SETUP_GUIDE.txt`:
 ```bash
 pip install -r requirements.txt
 python scripts/download_legal_phomt.py
