@@ -1,15 +1,18 @@
 # Machine Translator (Anh – Việt) – Transformer from Scratch
 
-Dự án xây dựng mô hình **Transformer Encoder–Decoder từ đầu bằng PyTorch** cho bài toán Dịch máy Anh → Việt (IWSLT 2015).
+Dịch máy: tiếng Anh → tiếng Việt và ngược lại (trọng tâm ứng dụng: **Tài liệu Luật pháp & Văn bản hành chính Nhà nước**).
+
+Dự án xây dựng mô hình **Transformer Encoder–Decoder từ đầu bằng PyTorch** để cả nhóm nắm vững kiến trúc lõi, đồng thời thiết kế lộ trình nâng cấp lên mô hình tiền huấn luyện (**Pre-trained EnViT5**) để đạt độ chuẩn xác thuật ngữ pháp lý và triển khai nội bộ bảo mật.
 
 ## Thành viên nhóm
 - **Hoàng Lâm Tùng:** `src/model/embeddings.py`, `attention.py`, `masks.py`, `src/data/*`, `tests/test_attention_masks.py`
 - **Doãn Duy Lợi:** `src/model/layers.py`, `encoder.py`, `src/training/*`, `train.py`, `tests/test_encoder.py`
 - **Hoàng Thị Linh Hương:** `src/model/decoder.py`, `transformer.py`, `src/inference/*`, `src/evaluation/*`, `evaluate.py`, `app/demo.py`, `tests/test_decoder_transformer.py`
 
-Xem chi tiết phân công, hợp đồng Tensor Shape và lộ trình 5 ngày tại:
-- `docs/Phan_cong_nhiem_vu_Transformer_from_Scratch.md`
-- `docs/Phan_cong_nhiem_vu_Transformer_from_Scratch.docx`
+## Tài liệu dự án (`docs/`)
+- `docs/De_xuat_Du_an_Dich_may_Anh_Viet.docx` — Đề xuất dự án hoàn chỉnh (Mục tiêu/Pain Point Luật & Hành chính, Đầu vào Vocab–Đầu ra, Baseline → Cải tiến, Đánh giá không dùng Val Loss)
+- `docs/Phan_cong_nhiem_vu_Transformer_from_Scratch.md` & `.docx` — Phân công nhiệm vụ 3 thành viên (lộ trình 5 ngày & Hợp đồng Tensor Shape)
+- `docs/Transformer_from_Scratch.docx` & `docs/Finetune_EnViT5.docx` — Tài liệu kỹ thuật riêng cho 2 hướng tiếp cận
 
 ## Cài đặt nhanh
 ```bash
