@@ -2,6 +2,8 @@
 ## Dự án: Dịch máy Anh – Việt theo hướng Transformer from Scratch (PyTorch)
 
 - **Ngày lập kế hoạch:** 22/12/2026
+- **Lĩnh vực mục tiêu:** Dịch tài liệu **Luật pháp & Văn bản hành chính Nhà nước** (Anh → Việt), tự chủ/offline đảm bảo bảo mật dữ liệu.
+- **Đánh giá thực tế:** Theo dõi `Val Loss` để kiểm tra hội tụ, nhưng **KHÔNG dùng `Val Loss` chọn best model** — bắt buộc dùng `SacreBLEU`, `chrF++`, `COMET/xCOMET` và `Term Accuracy` (thuật ngữ pháp lý) qua `benchmark_models.py`.
 - **Thành viên nhóm (3 người):**
   1. **Hoàng Lâm Tùng**
   2. **Doãn Duy Lợi**
@@ -143,11 +145,11 @@ Machine_Translator/
 
 | Ngày | Hoàng Lâm Tùng | Doãn Duy Lợi | Hoàng Thị Linh Hương | Mốc chung của cả nhóm |
 | :---: | :--- | :--- | :--- | :--- |
-| **Ngày 1** | Cài đặt `tokenizer.py`, `dataset.py`, `embeddings.py` | Cài đặt `layers.py` (FFN, Residual + LayerNorm) | Nghiên cứu chi tiết Decoder, thiết kế `transformer.py` & khung test | Thống nhất `configs/transformer_base.yaml` & Hợp đồng Tensor Shape |
+| **Ngày 1** | Cài đặt `tokenizer.py`, `dataset.py`, `embeddings.py` | Cài đặt `layers.py` (FFN, Residual + LayerNorm) | Nghiên cứu chi tiết Decoder, thiết kế `transformer.py` & khung test | Thống nhất `configs/transformer_base.yaml` (`max_seq_len=256`) & Hợp đồng Tensor Shape |
 | **Ngày 2** | Hoàn thiện `attention.py`, `masks.py` + `test_attention_masks.py` | Ghép `encoder.py` dùng Attention của Tùng + `test_encoder.py` | Ghép `decoder.py` & `transformer.py` + `test_decoder_transformer.py` | **Mốc 1:** Chạy thông `forward + backward` toàn bộ Transformer trên dữ liệu giả (dummy batch) |
-| **Ngày 3** | Hỗ trợ debug Mask/Padding khi train thật, tinh chỉnh vocab size | Hoàn thiện `optimizer.py` (Noam), `loss.py`, `trainer.py`, chạy train bản Lite | Cài đặt `Greedy Decode` & `metrics.py` (SacreBLEU/chrF) | **Mốc 2:** Huấn luyện xong bản Baseline đầu tiên, Loss giảm đều, dịch được câu đơn giản |
-| **Ngày 4** | Thử nghiệm Dropout / BPE-Dropout cải thiện overfit | Chạy train bản `Transformer Base` đầy đủ & Checkpoint Averaging | Hoàn thiện `Beam Search (B=4)` + so sánh Greedy vs Beam | **Mốc 3:** Đạt mốc BLEU mục tiêu trên `tst2013` (~28–29+ BLEU) |
-| **Ngày 5** | Review chéo, viết phần lý thuyết Attention & Dữ liệu trong báo cáo | Viết phần Encoder, Huấn luyện & biểu đồ Loss/LR | Hoàn thiện `app/demo.py` (Gradio), bảng phân tích lỗi & tổng hợp báo cáo | **Mốc 4:** Hoàn thiện báo cáo, slide và tập dượt hỏi đáp bảo vệ |
+| **Ngày 3** | Hỗ trợ debug Mask/Padding khi train thật, tinh chỉnh vocab size | Hoàn thiện `optimizer.py` (Noam), `loss.py`, `trainer.py` (chọn best theo BLEU) | Cài đặt `Greedy Decode` & `metrics.py` (`SacreBLEU/chrF++/Term Acc`) | **Mốc 2:** Huấn luyện xong Baseline V0/V1 đầu tiên, Loss giảm đều, dịch được câu đơn giản |
+| **Ngày 4** | Thử nghiệm Dropout / BPE-Dropout cải thiện overfit | Chạy train `Transformer Base` & fine-tune `VinAI-v2` | Hoàn thiện `Beam Search (B=4)` + chạy `benchmark_models.py` | **Mốc 3:** Đối chiếu hoàn chỉnh V0/V1 (Scratch) → V2 (`VinAI-v2`) → V3 (`TranslateGemma`) |
+| **Ngày 5** | Review chéo, viết phần Attention & luồng Đầu vào Vocab trong báo cáo | Viết phần Encoder, Huấn luyện & lý do không dùng `Val Loss` | Hoàn thiện `app/demo.py` (Gradio), phân tích câu luật & tổng hợp báo cáo | **Mốc 4:** Hoàn thiện báo cáo, slide và tập dượt hỏi đáp bảo vệ |
 
 ### Quy tắc học chéo bắt buộc (để cả 3 đều nắm vững Transformer)
 1. **Code Review bắt buộc:** Mọi Pull Request trong `src/model/` phải được **cả 2 thành viên còn lại đọc và duyệt** trước khi merge vào `main`.
