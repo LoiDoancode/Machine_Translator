@@ -1,0 +1,144 @@
+================================================================================
+HƯỚNG DẪN CÀI ĐẶT DỰ ÁN TỪ ĐẦU ĐẾN CUỐI (DÀNH CHO 3 THÀNH VIÊN NHÓM)
+Dự án: Machine_Translator (Dịch máy Anh -> Việt: Luật pháp & Hành chính Nhà nước)
+Repo:  https://github.com/LoiDoancode/Machine_Translator.git
+================================================================================
+
+MỤC LỤC NHANH:
+  Bước 1: Cài đặt Git và Python 3.10 hoặc 3.11
+  Bước 2: Tải mã nguồn (Clone repo) về máy
+  Bước 3: Tạo và kích hoạt môi trường ảo (venv)
+  Bước 4: Cài đặt các thư viện cần thiết (requirements.txt)
+  Bước 5: Tải bộ dữ liệu MỚI (PhoMT + MTet + Luật) vào data/raw/
+  Bước 6: Kiểm tra môi trường (pytest & benchmark mẫu)
+  Bước 7: Tạo nhánh Git riêng để bắt đầu code theo phân công
+  Bước 8: Xử lý một số lỗi thường gặp
+
+--------------------------------------------------------------------------------
+BƯỚC 1: CÀI ĐẶT GIT VÀ PYTHON (NẾU MÁY CHƯA CÓ)
+--------------------------------------------------------------------------------
+1. Tải và cài Git: https://git-scm.com/downloads
+2. Tải và cài Python 3.10 hoặc 3.11: https://www.python.org/downloads/
+   * LƯU Ý QUAN TRỌNG TRÊN WINDOWS: Khi cài Python, nhớ tích vào ô
+     "[x] Add python.exe to PATH" ở màn hình đầu tiên!
+3. Mở Terminal / PowerShell và kiểm tra:
+     git --version
+     python --version
+
+--------------------------------------------------------------------------------
+BƯỚC 2: CLONE MÃ NGUỒN VỀ MÁY
+--------------------------------------------------------------------------------
+Mở PowerShell / Terminal tại thư mục muốn lưu code, chạy:
+
+    git clone https://github.com/LoiDoancode/Machine_Translator.git
+    cd Machine_Translator
+
+--------------------------------------------------------------------------------
+BƯỚC 3: TẠO VÀ KÍCH HOẠT MÔI TRƯỜNG ẢO (VIRTUAL ENVIRONMENT)
+--------------------------------------------------------------------------------
+Tạo môi trường ảo `.venv` (chỉ làm 1 lần duy nhất):
+
+    python -m venv .venv
+
+Kích hoạt môi trường ảo (mỗi lần mở Terminal mới đều chạy lại bước này):
+  - Trên Windows PowerShell:
+        .\.venv\Scripts\Activate.ps1
+  - Trên Windows CMD:
+        .venv\Scripts\activate.bat
+  - Trên macOS / Linux:
+        source .venv/bin/activate
+
+Khi thấy đầu dòng hiện chữ `(.venv)` là đã kích hoạt thành công!
+
+--------------------------------------------------------------------------------
+BƯỚC 4: CÀI ĐẶT THƯ VIỆN PYTHON
+--------------------------------------------------------------------------------
+Cập nhật pip trước cho ổn định:
+
+    python -m pip install --upgrade pip
+
+Cài toàn bộ thư viện của dự án:
+
+    pip install -r requirements.txt
+
+* LƯU Ý NẾU MÁY CÓ GPU NVIDIA (CUDA):
+  Để PyTorch chạy bằng GPU (nhanh hơn CPU 10-30 lần), hãy vào trang:
+  https://pytorch.org/get-started/locally/
+  chọn phiên bản CUDA phù hợp rồi chạy lệnh cài tương ứng (ví dụ CUDA 12.1):
+    pip install torch --index-url https://download.pytorch.org/whl/cu121
+
+* LƯU Ý CHO CẢI TIẾN V2 (FINE-TUNE vinai/vinai-translate-en2vi-v2):
+  Khi chạy phần V2 (hoặc chạy trên Google Colab / Kaggle T4), cài thêm:
+    pip install transformers accelerate peft
+
+--------------------------------------------------------------------------------
+BƯỚC 5: TẢI BỘ DỮ LIỆU MỚI (PhoMT + MTet + LUẬT) DẠNG STREAMING
+--------------------------------------------------------------------------------
+Thay vì dùng bộ cũ IWSLT 2015, dự án tải trực tiếp subset MỚI từ Hugging Face
+(`KietReal/Vietnamese-English-translation` — 6.46M dòng gồm PhoMT, MTet và văn bản luật)
+bằng chế độ streaming (nhẹ, không cần tải nhiều GB về máy):
+
+    python scripts/download_legal_phomt.py
+
+(Tùy chọn nếu muốn lấy nhiều hơn, ví dụ 200,000 cặp train):
+    python scripts/download_legal_phomt.py --train-size 200000 --val-size 2000 --test-size 2000
+
+Sau khi chạy xong (~1-2 phút tùy mạng), kiểm tra thư mục `data/raw/` phải có:
+  - data/raw/train.en      &  data/raw/train.vi       (150,000 cặp câu sạch)
+  - data/raw/val.en        &  data/raw/val.vi         (2,000 cặp câu sạch)
+  - data/raw/test.en       &  data/raw/test.vi        (2,000 cặp câu sạch)
+  - data/raw/legal_test.en &  data/raw/legal_test.vi  (tới 300 câu Luật/Hành chính để chấm Term Acc)
+
+* LƯU Ý: KHÔNG push các file dữ liệu lớn trong `data/raw/` hoặc checkpoint `.pt`
+  lên GitHub! Mỗi thành viên tự chạy `python scripts/download_legal_phomt.py`
+  trên máy mình là có dữ liệu giống hệt nhau.
+  (File `scripts/download_iwslt15.py` chỉ giữ lại để đối chiếu dự phòng nếu cần.)
+
+--------------------------------------------------------------------------------
+BƯỚC 6: KIỂM TRA MÔI TRƯỜNG ĐÃ SẴN SÀNG
+--------------------------------------------------------------------------------
+1. Chạy thử bộ khung kiểm thử (ban đầu các test ở trạng thái skipped):
+     pytest tests/
+
+2. Chạy thử script benchmark mẫu (kiểm tra Term Accuracy trên 4 câu Luật):
+     python benchmark_models.py
+
+Nếu không báo lỗi thiếu thư viện là môi trường của bạn đã cài đặt 100% thành công!
+
+--------------------------------------------------------------------------------
+BƯỚC 7: TẠO NHÁNH GIT RIÊNG ĐỂ BẮT ĐẦU CODE (KHÔNG CODE THẲNG TRÊN MAIN)
+--------------------------------------------------------------------------------
+Luôn kéo code mới nhất từ `main` trước khi tạo nhánh:
+    git checkout main
+    git pull origin main
+
+Mỗi thành viên tạo nhánh đúng tên quy ước:
+  - Hoàng Lâm Tùng:       git checkout -b feat/tung-attention-data
+  - Doãn Duy Lợi:         git checkout -b feat/loi-encoder-trainer
+  - Hoàng Thị Linh Hương: git checkout -b feat/huong-decoder-eval
+
+Khi code xong 1 phần, lưu và đẩy lên nhánh riêng:
+    git status
+    git add <ten_file_da_sua>
+    git commit -m "feat(model): mo ta ngan gon thay doi"
+    git push -u origin <ten_nhanh_cua_ban>
+
+Sau đó vào GitHub tạo Pull Request vào `main` để 2 thành viên còn lại review chéo.
+Xem chi tiết nhiệm vụ từng file & lịch trình 5 ngày tại:
+    docs/Phan_cong_nhiem_vu_Transformer_from_Scratch.docx
+
+--------------------------------------------------------------------------------
+BƯỚC 8: XỬ LÝ MỘT SỐ LỖI THƯỜNG GẶP
+--------------------------------------------------------------------------------
+1. Lỗi PowerShell không cho chạy `Activate.ps1` (ExecutionPolicy):
+   Chạy 1 lần duy nhất lệnh sau trong PowerShell:
+     Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+
+2. Lỗi `ModuleNotFoundError: No module named 'src'` khi chạy python:
+   Luôn đứng ở thư mục gốc `Machine_Translator/` và chạy dạng module hoặc cài PYTHONPATH:
+     $env:PYTHONPATH="."; pytest tests/
+
+3. Lỗi tiếng Việt bị vỡ font trên Terminal Windows:
+   Chạy trước lệnh:
+     chcp 65001
+================================================================================

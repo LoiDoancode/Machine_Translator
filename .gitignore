@@ -224,3 +224,12 @@ __marimo__/
 
 # Microsoft Office temporary lock files (Word / Excel / PowerPoint)
 ~$*
+
+# Machine_Translator project data & checkpoints (run scripts/download_legal_phomt.py locally)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+checkpoints/
+*.pt
+*.pth
