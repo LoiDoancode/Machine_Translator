@@ -1,0 +1,39 @@
+# Cấu hình Transformer from Scratch (Dịch tài liệu Luật pháp & Hành chính: Anh -> Việt)
+project:
+  name: "en-vi-legal-admin-transformer"
+  domain: "legal_administrative"
+  seed: 42
+
+data:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  vocab_size: 16000          # Có thể nâng lên 32000 khi bổ sung corpus luật/hành chính
+  max_seq_len: 256           # Câu văn bản luật & hành chính thường dài hơn hội thoại thông thường
+  pad_id: 0
+  unk_id: 1
+  bos_id: 2
+  eos_id: 3
+
+model:
+  # Cấu hình mặc định: Transformer Base (có thể giảm d_model=256, num_layers=4 cho bản Lite)
+  d_model: 512
+  n_heads: 8
+  num_encoder_layers: 6
+  num_decoder_layers: 6
+  d_ff: 2048
+  dropout: 0.1
+
+training:
+  batch_size: 32
+  num_epochs: 25
+  warmup_steps: 4000
+  label_smoothing: 0.1
+  grad_clip: 1.0
+  betas: [0.9, 0.98]
+  eps: 1.0e-9
+  checkpoint_dir: "checkpoints"
+
+inference:
+  beam_size: 4
+  length_penalty: 0.6
+  max_decode_len: 128
