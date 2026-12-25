@@ -11,7 +11,7 @@ Cách hoạt động tóm tắt (để trình bày khi review chéo):
 - chrF: tương tự nhưng so n-gram KÝ TỰ (mặc định n=1..6) thay vì n-gram từ —
   không cần cụm từ khớp nguyên nên hợp với tiếng Việt hơn BLEU từ.
 - TER: số thao tác sửa (thay + xoá + chèn) chia độ dài tham chiếu; THẤP là tốt.
-  SacreBLEU không có TER, cần thư viện `ter` (pip install ter).
+  Dùng sẵn `sacrebleu.corpus_ter` (không cần cài thêm thư viện `ter` ngoài).
 """
 from typing import Dict, List
 
@@ -55,22 +55,10 @@ def compute_metrics(
     chrf = sacrebleu.corpus_chrf(predictions, [references])
     print(f"[chrF] {chrf}")
 
-    # 3) TER: import chậm để dự án vẫn chạy được khi chưa cài `ter`.
-    try:
-        import ter  # pip install ter
-        import tempfile, os
-        # ter tính trên file nên phải ghi ra file tạm (định dạng mỗi câu 1 dòng)
-        hyp_file = tempfile.NamedTemporaryFile("w", suffix=".hyp", delete=False, encoding="utf-8")
-        ref_file = tempfile.NamedTemporaryFile("w", suffix=".ref", delete=False, encoding="utf-8")
-        hyp_file.write("\n".join(predictions) + "\n")
-        ref_file.write("\n".join(references) + "\n")
-        hyp_file.close(); ref_file.close()
-        score = ter.computeTER(ref_file.name, hyp_file.name)
-        os.unlink(hyp_file.name); os.unlink(ref_file.name)
-        term = score["total"] / 100.0  # ter trả về phần trăm -> đổi về 0–1
-    except ImportError:
-        print("[TER] chưa cài thư viện `ter` (pip install ter) — bỏ qua TER.")
-        term = float("nan")
+    # 3) TER: sacrebleu đã tích hợp sẵn corpus_ter (trả về % -> chia 100 về 0–1)
+    ter = sacrebleu.corpus_ter(predictions, [references])
+    print(f"[TER] {ter}")
+    term = ter.score / 100.0
 
     return {"bleu": bleu.score, "chrf": chrf.score, "ter": term}
 
