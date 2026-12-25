@@ -7,7 +7,6 @@ import pytest
 import torch
 
 
-@pytest.mark.skip(reason="Bỏ dòng skip sau khi Tùng hoàn thiện embeddings.py, attention.py, masks.py")
 def test_attention_and_masks_shapes():
     from src.model.attention import MultiHeadAttention
     from src.model.masks import make_padding_mask, make_causal_mask

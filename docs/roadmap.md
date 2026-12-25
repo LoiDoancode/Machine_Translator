@@ -25,7 +25,9 @@ Chi tiết phân công 3 thành viên (Hoàng Lâm Tùng, Doãn Duy Lợi, Hoàn
       **Verify:** `$env:PYTHONPATH="."; python -m pytest tests/ -v` → `5 passed, 3 skipped in 3.28s` (3 test khung của `src/model/` đang `@pytest.mark.skip` chờ triển khai).
 - [x] **🟡 Đồng bộ `AGENT.md` §9, Tier 0 / `ADR-MT-004` & pipeline dữ liệu mới** — ✅ **code+verify 2026-12-22** (`SETUP_GUIDE.txt`, `README.md`, `docs/README.md`, `docs/adr-log.md`, `scripts/download_legal_phomt.py`): đổi tên `HUONG_DAN_CAI_DAT.txt` → `SETUP_GUIDE.txt` (ASCII tiếng Anh theo §9); sửa liên kết `Finetune_EnViT5.docx` → `Finetune_VinAI_Translate_v2.docx` trong `docs/README.md`; ghi nhận `ADR-MT-004` (streaming `KietReal/Vietnamese-English-translation`: `PhoMT + MTet + Luật`) và cập nhật ghi chú bỏ `EnViT5` ở `ADR-MT-001`.
       **Verify:** `python -m pytest tests/ -v` → `5 passed, 3 skipped in 3.28s`.
-- [ ] **🟡 Triển khai lõi Transformer theo phân công 3 thành viên (Ngày 1–2)** — ⬜ chưa làm (`src/data/*`, `src/model/*`): hoàn thiện code để bỏ `@pytest.mark.skip` ở `test_attention_masks.py`, `test_encoder.py`, `test_decoder_transformer.py`.
+- [x] **🟡 Hoàn thiện `embeddings.py`, `attention.py`, `masks.py` (phần lõi Transformer của Tùng)** — ✅ **code+verify 2026-12-25** (`src/model/embeddings.py`, `src/model/attention.py`, `src/model/masks.py`, `tests/test_attention_masks.py`): đã khởi tạo `TokenEmbedding` với `std = d_model**-0.5` (pad=0), hoàn thiện `PositionalEncoding`, `scaled_dot_product_attention`, `MultiHeadAttention`, các hàm mask và bỏ `@pytest.mark.skip` ở `test_attention_masks.py`.
+      **Verify:** `$env:PYTHONPATH="."; .venv\Scripts\python.exe -m pytest tests/test_attention_masks.py -v` → `1 passed in 9.32s`.
+- [ ] **🟡 Triển khai phần còn lại của lõi Transformer & pipeline dữ liệu (Ngày 1–2)** — ⬜ chưa làm (`src/data/*`, `src/model/layers.py`, `encoder.py`, `decoder.py`, `transformer.py`): hoàn thiện code để bỏ `@pytest.mark.skip` ở `test_encoder.py`, `test_decoder_transformer.py`.
 
 ## Đọc tiếp
 - [HANDOFF.md](HANDOFF.md) — trạng thái phiên gần nhất.
