@@ -31,7 +31,13 @@ def scaled_dot_product_attention(
     # 2. Nếu có mask: scores = scores.masked_fill(~mask, -1e9)
     # 3. attn = torch.softmax(scores, dim=-1) -> dropout (nếu có)
     # 4. return attn @ v, attn
-    raise NotImplementedError
+    scores = (q @ k.transpose(-2, -1)) / math.sqrt(q.shape[3])
+    if mask is not None:
+        scores = scores.masked_fill(~mask, -1e9)
+    attn = torch.softmax(scores, dim=-1)
+    if dropout is not None:
+        attn = dropout(attn)
+    return attn @ v, attn
 
 
 class MultiHeadAttention(nn.Module):
@@ -42,7 +48,11 @@ class MultiHeadAttention(nn.Module):
         self.n_heads = n_heads
         self.d_k = d_model // n_heads
 
-        # TODO: khởi tạo 4 lớp Linear: w_q, w_k, w_v, w_o và dropout
+        self.w_q = nn.Linear(d_model, d_model)
+        self.w_k = nn.Linear(d_model, d_model)
+        self.w_v = nn.Linear(d_model, d_model)
+        self.w_o = nn.Linear(d_model, d_model)
+        self.dropout = nn.Dropout(dropout)
 
     def forward(
         self,
@@ -51,8 +61,13 @@ class MultiHeadAttention(nn.Module):
         v: torch.Tensor,
         mask: torch.Tensor | None = None,
     ) -> torch.Tensor:
-        # TODO:
-        # 1. Chiếu Linear & tách thành (B, n_heads, L, d_k)
-        # 2. Gọi scaled_dot_product_attention(...)
-        # 3. Ghép heads về lại (B, Lq, d_model) và đi qua w_o
-        raise NotImplementedError
+        B, Lq, _ = q.shape
+        Lk = k.size(1)
+
+        q = self.w_q(q).view(B, Lq, self.n_heads, self.d_k).transpose(1, 2)
+        k = self.w_k(k).view(B, Lk, self.n_heads, self.d_k).transpose(1, 2)
+        v = self.w_v(v).view(B, Lk, self.n_heads, self.d_k).transpose(1, 2)
+
+        out, _ = scaled_dot_product_attention(q, k, v, mask=mask, dropout=self.dropout)
+        out = out.transpose(1, 2).contiguous().view(B, Lq, self.d_model)
+        return self.w_o(out)

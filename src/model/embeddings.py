@@ -16,18 +16,25 @@ class TokenEmbedding(nn.Module):
         super().__init__()
         self.d_model = d_model
         self.embedding = nn.Embedding(vocab_size, d_model, padding_idx=pad_id)
+        nn.init.normal_(self.embedding.weight, mean=0.0, std=d_model ** -0.5)
+        with torch.no_grad():
+            self.embedding.weight[pad_id].fill_(0.0)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        # TODO: trả về self.embedding(x) * math.sqrt(self.d_model)
-        raise NotImplementedError
+        return self.embedding(x) * math.sqrt(self.d_model)
 
 
 class PositionalEncoding(nn.Module):
     def __init__(self, d_model: int, max_len: int = 512, dropout: float = 0.1):
         super().__init__()
         self.dropout = nn.Dropout(dropout)
-        # TODO: tính ma trận sin/cos (1, max_len, d_model) và đăng ký bằng self.register_buffer("pe", pe)
+        position = torch.arange(0, max_len, dtype=torch.float).unsqueeze(1)
+        div_term = torch.exp(torch.arange(0, d_model, 2, dtype=torch.float) * (-math.log(10000.0) / d_model))
+        pe = torch.zeros(max_len, d_model)
+        pe[:, 0::2] = torch.sin(position * div_term)
+        pe[:, 1::2] = torch.cos(position * div_term)
+        pe = pe.unsqueeze(0)
+        self.register_buffer("pe", pe, persistent=False)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        # TODO: cộng pe[:, :x.size(1), :] vào x rồi đi qua dropout
-        raise NotImplementedError
+        return self.dropout(x + self.pe[:, :x.size(1), :])
