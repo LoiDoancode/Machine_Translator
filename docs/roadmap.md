@@ -27,7 +27,11 @@ Chi tiết phân công 3 thành viên (Hoàng Lâm Tùng, Doãn Duy Lợi, Hoàn
       **Verify:** `python -m pytest tests/ -v` → `5 passed, 3 skipped in 3.28s`.
 - [x] **🟡 Hoàn thiện `embeddings.py`, `attention.py`, `masks.py` (phần lõi Transformer của Tùng)** — ✅ **code+verify 2026-12-25** (`src/model/embeddings.py`, `src/model/attention.py`, `src/model/masks.py`, `tests/test_attention_masks.py`): đã khởi tạo `TokenEmbedding` với `std = d_model**-0.5` (pad=0), hoàn thiện `PositionalEncoding`, `scaled_dot_product_attention`, `MultiHeadAttention`, các hàm mask và bỏ `@pytest.mark.skip` ở `test_attention_masks.py`.
       **Verify:** `$env:PYTHONPATH="."; .venv\Scripts\python.exe -m pytest tests/test_attention_masks.py -v` → `1 passed in 9.32s`.
-- [ ] **🟡 Triển khai phần còn lại của lõi Transformer & pipeline dữ liệu (Ngày 1–2)** — ⬜ chưa làm (`src/data/*`, `src/model/layers.py`, `encoder.py`, `decoder.py`, `transformer.py`): hoàn thiện code để bỏ `@pytest.mark.skip` ở `test_encoder.py`, `test_decoder_transformer.py`.
+- [x] **🟡 Hoàn thiện `tokenizer.py` & `dataset.py` (phần dữ liệu của Tùng)** — ✅ **code+verify 2026-12-26** (`src/data/tokenizer.py`, `src/data/dataset.py`, PR #9 `59476eb`): đã cài `SubwordTokenizer` (SentencePiece BPE, chuẩn hóa NFC, `normalization_rule_name="identity"`, `pad=0/unk=1/bos=2/eos=3`), `TranslationDataset` (`max_len=256`, giữ `<eos>` khi cắt) và `collate_fn`.
+      **Verify:** `.venv\Scripts\python.exe` train/encode/decode SentencePiece trên câu luật mẫu + `build_dataloader` → `SPM+DATASET VERIFY PASSED: torch.Size([1, 9]) torch.Size([1, 32])`.
+- [x] **🟡 Hoàn thiện `layers.py`, `encoder.py`, `optimizer.py`, `loss.py`, `trainer.py` & `train.py` (phần của Lợi)** — ✅ **code+verify 2026-12-26** (PR #8 `bdbdd70`, PR #10 `ce41a2c`, `tests/test_encoder.py`): đã bỏ `@pytest.mark.skip` và pass toàn bộ 3 test Encoder & Noam LR.
+      **Verify:** `$env:PYTHONPATH="."; .venv\Scripts\python.exe -m pytest tests/ -v` → `9 passed, 1 skipped in 7.71s`.
+- [ ] **🟡 Hoàn thiện `decoder.py`, `transformer.py` & `decode.py` (phần của Hương, Ngày 1–2)** — ⬜ chưa làm (`src/model/decoder.py`, `src/model/transformer.py`, `src/inference/decode.py`): hoàn thiện code để bỏ `@pytest.mark.skip` ở `tests/test_decoder_transformer.py`.
 
 ## Đọc tiếp
 - [HANDOFF.md](HANDOFF.md) — trạng thái phiên gần nhất.
