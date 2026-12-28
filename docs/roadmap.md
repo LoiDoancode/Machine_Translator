@@ -34,6 +34,11 @@ Chi tiết phân công 3 thành viên (Hoàng Lâm Tùng, Doãn Duy Lợi, Hoàn
 - [ ] **🟡 Hoàn thiện `decoder.py`, `transformer.py` & `decode.py` (phần của Hương, Ngày 1–2)** — ⬜ chưa làm (`src/model/decoder.py`, `src/model/transformer.py`, `src/inference/decode.py`): hoàn thiện code để bỏ `@pytest.mark.skip` ở `tests/test_decoder_transformer.py`.
 - [x] **🟢 Lập bảng phân công 3 thành viên hướng V2 Fine-tune VinAI (`vinai/vinai-translate-en2vi-v2`)** — ✅ **code+verify 2026-12-28** (`docs/task_assignment_v2_vinai.md`, `docs/README.md`): chia 3 trụ cột (Tùng: dữ liệu Luật & Glossary; Lợi: Fine-tune LoRA/FP16 & merge checkpoint; Hương: Zero-shot baseline, benchmark & Gradio demo) kèm hợp đồng dữ liệu/checkpoint/đánh giá và lộ trình 5 ngày.
       **Verify:** kiểm tra đủ ID dẫn chiếu (`GLOSS-MT-007`, `ADR-MT-001`, `ADR-MT-002`, `ADR-MT-004`), tên file ASCII theo `AGENT.md` §9 và liên kết từ `docs/README.md`.
+- [x] **🟡 Hoàn thiện toàn bộ code & kiểm thử Tầng A cho nhánh V2 Fine-tune VinAI (cả 3 thành viên)** — ✅ **code+verify 2026-12-28** (`src/evaluation/legal_glossary.py`, `scripts/check_v2_data.py`, `scripts/finetune_vinai_v2.py`, `scripts/merge_vinai_v2_lora.py`, `scripts/COLAB_V2_RUNBOOK.md`, `benchmark_models.py`, `app/demo.py`, `tests/test_v2_pipeline.py`):
+      (1) Tùng: chuẩn hóa 28 thuật ngữ `LEGAL_GLOSSARY` (SSOT) + kiểm tra dữ liệu thật `data/raw` (`0/2000` val, `0/2000` test, `0/300` legal_test rò rỉ; `legal_test` phủ `22/28` thuật ngữ với `384` hits);
+      (2) Lợi: khóa `forced_bos_token_id` cho mBART, đồng bộ `tokenize='13a'`, thêm `--resume-from-checkpoint auto`, `--merge-and-save-dir` và script `merge_vinai_v2_lora.py`;
+      (3) Hương: nối suy luận batch VinAI-v2 (Zero-shot & Fine-tuned) trong `benchmark_models.py` (đủ 5 chỉ số + `n`, `None -> N/A`) và dựng Gradio Blocks so sánh song song + đối chiếu thuật ngữ trong `app/demo.py`.
+      **Verify:** `$env:PYTHONPATH="."; python scripts/check_v2_data.py --raw-dir data/raw` → `0% leakage`, `non_nfc_vi=0`; `python -m pytest tests/ -v` → `14 passed, 1 skipped in 4.73s` (`5/5` test V2 mới pass). ⚠**Còn (Tầng B — GPU Colab T4):** chạy fine-tune thật theo `scripts/COLAB_V2_RUNBOOK.md` để sinh `checkpoints/vinai_v2_legal_merged/` và ghi bảng điểm Zero-shot vs Fine-tuned.
 
 ## Đọc tiếp
 - [HANDOFF.md](HANDOFF.md) — trạng thái phiên gần nhất.
