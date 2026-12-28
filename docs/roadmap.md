@@ -32,6 +32,8 @@ Chi tiết phân công 3 thành viên (Hoàng Lâm Tùng, Doãn Duy Lợi, Hoàn
 - [x] **🟡 Hoàn thiện `layers.py`, `encoder.py`, `optimizer.py`, `loss.py`, `trainer.py` & `train.py` (phần của Lợi)** — ✅ **code+verify 2026-12-26** (PR #8 `bdbdd70`, PR #10 `ce41a2c`, `tests/test_encoder.py`): đã bỏ `@pytest.mark.skip` và pass toàn bộ 3 test Encoder & Noam LR.
       **Verify:** `$env:PYTHONPATH="."; .venv\Scripts\python.exe -m pytest tests/ -v` → `9 passed, 1 skipped in 7.71s`.
 - [ ] **🟡 Hoàn thiện `decoder.py`, `transformer.py` & `decode.py` (phần của Hương, Ngày 1–2)** — ⬜ chưa làm (`src/model/decoder.py`, `src/model/transformer.py`, `src/inference/decode.py`): hoàn thiện code để bỏ `@pytest.mark.skip` ở `tests/test_decoder_transformer.py`.
+- [x] **🟢 Lập bảng phân công 3 thành viên hướng V2 Fine-tune VinAI (`vinai/vinai-translate-en2vi-v2`)** — ✅ **code+verify 2026-12-28** (`docs/task_assignment_v2_vinai.md`, `docs/README.md`): chia 3 trụ cột (Tùng: dữ liệu Luật & Glossary; Lợi: Fine-tune LoRA/FP16 & merge checkpoint; Hương: Zero-shot baseline, benchmark & Gradio demo) kèm hợp đồng dữ liệu/checkpoint/đánh giá và lộ trình 5 ngày.
+      **Verify:** kiểm tra đủ ID dẫn chiếu (`GLOSS-MT-007`, `ADR-MT-001`, `ADR-MT-002`, `ADR-MT-004`), tên file ASCII theo `AGENT.md` §9 và liên kết từ `docs/README.md`.
 
 ## Đọc tiếp
 - [HANDOFF.md](HANDOFF.md) — trạng thái phiên gần nhất.
