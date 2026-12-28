@@ -43,7 +43,6 @@ def main() -> None:
     print(f"[Merge LoRA] Gắn adapter từ {args.lora_dir} và gọi merge_and_unload()...")
     peft_model = PeftModel.from_pretrained(base_model, args.lora_dir)
     merged_model = peft_model.merge_and_unload()
-    merged_model.config.forced_bos_token_id = forced_bos_id
     if getattr(merged_model, "generation_config", None) is not None:
         merged_model.generation_config.forced_bos_token_id = forced_bos_id
 

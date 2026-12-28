@@ -126,7 +126,6 @@ def main() -> None:
     tokenizer = AutoTokenizer.from_pretrained(args.model_id, src_lang="en_XX", tgt_lang="vi_VN")
     model = AutoModelForSeq2SeqLM.from_pretrained(args.model_id)
     forced_bos_token_id = tokenizer.lang_code_to_id["vi_VN"]
-    model.config.forced_bos_token_id = forced_bos_token_id
     if getattr(model, "generation_config", None) is not None:
         model.generation_config.forced_bos_token_id = forced_bos_token_id
     print(f"[V2 Fine-tune] Đã nạp model. forced_bos_token_id={forced_bos_token_id}")
@@ -216,7 +215,8 @@ def main() -> None:
 
     if args.use_lora and args.merge_and_save_dir:
         merged_model = trainer.model.merge_and_unload()
-        merged_model.config.forced_bos_token_id = forced_bos_token_id
+        if getattr(merged_model, "generation_config", None) is not None:
+            merged_model.generation_config.forced_bos_token_id = forced_bos_token_id
         merged_model.save_pretrained(args.merge_and_save_dir)
         tokenizer.save_pretrained(args.merge_and_save_dir)
         print(f"[V2 Fine-tune] Đã gộp LoRA và lưu model đầy đủ vào {args.merge_and_save_dir}")
