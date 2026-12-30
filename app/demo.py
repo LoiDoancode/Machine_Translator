@@ -61,11 +61,13 @@ class VinAITranslator:
             self.model_path_or_id, src_lang="en_XX", tgt_lang="vi_VN"
         )
         self._model = AutoModelForSeq2SeqLM.from_pretrained(
-            self.model_path_or_id, torch_dtype=dtype
+            self.model_path_or_id, dtype=dtype
         ).to(self._device)
         self._model.eval()
         if hasattr(self._tokenizer, "lang_code_to_id"):
-            self._forced_bos_id = self._tokenizer.lang_code_to_id.get("vi_VN")
+            self._decoder_start_id = self._tokenizer.lang_code_to_id.get("vi_VN")
+        else:
+            self._decoder_start_id = None
 
     def translate(self, text: str) -> Tuple[str, float]:
         """Dịch 1 câu tiếng Anh sang tiếng Việt; trả về (bản_dịch, latency_ms)."""
@@ -82,12 +84,13 @@ class VinAITranslator:
             max_length=self.max_len,
         ).to(self._device)
         gen_kwargs = {
-            "max_length": self.max_len,
+            "max_new_tokens": min(self.max_len, 256),
             "num_beams": self.num_beams,
             "no_repeat_ngram_size": 3,
+            "forced_bos_token_id": None,
         }
-        if self._forced_bos_id is not None:
-            gen_kwargs["forced_bos_token_id"] = self._forced_bos_id
+        if self._decoder_start_id is not None:
+            gen_kwargs["decoder_start_token_id"] = self._decoder_start_id
         with torch.no_grad():
             out = self._model.generate(**encoded, **gen_kwargs)
         elapsed_ms = (time.perf_counter() - start) * 1000.0

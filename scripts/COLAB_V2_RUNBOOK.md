@@ -46,7 +46,7 @@ drive.mount('/content/drive')
     --merge-and-save-dir /content/drive/MyDrive/vinai_v2_legal_merged \
     --use-lora --fp16 --num-epochs 3 --batch-size 8 --grad-accum-steps 4
 ```
-- Script tự khóa `forced_bos_token_id = tokenizer.lang_code_to_id["vi_VN"]` và chọn best checkpoint theo `bleu` (`tokenize='13a'`, `ADR-MT-002`).
+- Script tự khóa `decoder_start_token_id = tokenizer.lang_code_to_id["vi_VN"]` (và `forced_bos_token_id=None`, chuẩn mBART gốc của VinAI-v2) và chọn best checkpoint theo `bleu` (`tokenize='13a'`, `ADR-MT-002`).
 - Nếu Colab ngắt giữa chừng, chạy lại Cell 4 và thêm `--resume-from-checkpoint auto`.
 - Nếu muốn gộp LoRA riêng sau khi train:
 ```python

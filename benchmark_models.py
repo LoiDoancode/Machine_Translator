@@ -110,9 +110,9 @@ def translate_with_hf_seq2seq(
     dtype = torch.float16 if use_fp16 else torch.float32
 
     tokenizer = AutoTokenizer.from_pretrained(model_id, src_lang="en_XX", tgt_lang="vi_VN")
-    model = AutoModelForSeq2SeqLM.from_pretrained(model_id, torch_dtype=dtype).to(device)
+    model = AutoModelForSeq2SeqLM.from_pretrained(model_id, dtype=dtype).to(device)
     model.eval()
-    forced_bos_id = tokenizer.lang_code_to_id.get("vi_VN") if hasattr(tokenizer, "lang_code_to_id") else None
+    vi_lang_id = tokenizer.lang_code_to_id.get("vi_VN") if hasattr(tokenizer, "lang_code_to_id") else None
 
     inputs = [prefix + s for s in sources]
     preds: List[str] = []
@@ -128,12 +128,13 @@ def translate_with_hf_seq2seq(
                 max_length=max_len,
             ).to(device)
             gen_kwargs: Dict[str, Any] = {
-                "max_length": max_len,
+                "max_new_tokens": min(max_len, 256),
                 "num_beams": num_beams,
                 "no_repeat_ngram_size": 3,
+                "forced_bos_token_id": None,
             }
-            if forced_bos_id is not None:
-                gen_kwargs["forced_bos_token_id"] = forced_bos_id
+            if vi_lang_id is not None:
+                gen_kwargs["decoder_start_token_id"] = vi_lang_id
             outputs = model.generate(**encoded, **gen_kwargs)
             preds.extend(tokenizer.batch_decode(outputs, skip_special_tokens=True))
     elapsed = time.perf_counter() - start

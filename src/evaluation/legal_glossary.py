@@ -36,7 +36,7 @@ SAMPLE_LEGAL_PAIRS: List[Tuple[str, str]] = [
 
 # Từ điển thuật ngữ pháp lý & hành chính chuẩn (28 mục) phục vụ chấm Term Accuracy (GLOSS-MT-007)
 LEGAL_GLOSSARY: Dict[str, List[str]] = {
-    "shall": ["phải", "có nghĩa vụ", "có hiệu lực", "sẽ"],
+    "shall": ["phải", "có nghĩa vụ", "có trách nhiệm", "có hiệu lực", "sẽ"],
     "force majeure": ["bất khả kháng"],
     "decree": ["nghị định"],
     "circular": ["thông tư"],

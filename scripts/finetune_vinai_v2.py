@@ -93,7 +93,8 @@ def build_compute_metrics(tokenizer: Any):
         preds, labels = eval_preds
         if isinstance(preds, tuple):
             preds = preds[0]
-        # HF dùng -100 để ignore loss; batch_decode sẽ lỗi nếu gặp -100
+        # HF dùng -100 để ignore loss / pad predictions; batch_decode sẽ lỗi hoặc ra rác nếu gặp -100
+        preds = np.where(preds == -100, tokenizer.pad_token_id, preds)
         labels = np.where(labels == -100, tokenizer.pad_token_id, labels)
         decoded_preds = tokenizer.batch_decode(preds, skip_special_tokens=True)
         decoded_labels = tokenizer.batch_decode(labels, skip_special_tokens=True)
@@ -125,10 +126,14 @@ def main() -> None:
     # ---------------------------------------------------------------------
     tokenizer = AutoTokenizer.from_pretrained(args.model_id, src_lang="en_XX", tgt_lang="vi_VN")
     model = AutoModelForSeq2SeqLM.from_pretrained(args.model_id)
-    forced_bos_token_id = tokenizer.lang_code_to_id["vi_VN"]
+    vi_lang_id = tokenizer.lang_code_to_id["vi_VN"]
+    # mBART gốc (VinAI-v2) dùng decoder_start_token_id = vi_VN (KHÔNG dùng forced_bos_token_id)
+    model.config.decoder_start_token_id = vi_lang_id
+    model.config.forced_bos_token_id = None
     if getattr(model, "generation_config", None) is not None:
-        model.generation_config.forced_bos_token_id = forced_bos_token_id
-    print(f"[V2 Fine-tune] Đã nạp model. forced_bos_token_id={forced_bos_token_id}")
+        model.generation_config.decoder_start_token_id = vi_lang_id
+        model.generation_config.forced_bos_token_id = None
+    print(f"[V2 Fine-tune] Đã nạp model. decoder_start_token_id={vi_lang_id}")
 
     # ---------------------------------------------------------------------
     # BƯỚC 2: (Tùy chọn) Bọc LoRA để chạy mượt trên Colab T4 16GB
@@ -215,8 +220,11 @@ def main() -> None:
 
     if args.use_lora and args.merge_and_save_dir:
         merged_model = trainer.model.merge_and_unload()
+        merged_model.config.decoder_start_token_id = vi_lang_id
+        merged_model.config.forced_bos_token_id = None
         if getattr(merged_model, "generation_config", None) is not None:
-            merged_model.generation_config.forced_bos_token_id = forced_bos_token_id
+            merged_model.generation_config.decoder_start_token_id = vi_lang_id
+            merged_model.generation_config.forced_bos_token_id = None
         merged_model.save_pretrained(args.merge_and_save_dir)
         tokenizer.save_pretrained(args.merge_and_save_dir)
         print(f"[V2 Fine-tune] Đã gộp LoRA và lưu model đầy đủ vào {args.merge_and_save_dir}")

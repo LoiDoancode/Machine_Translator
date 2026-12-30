@@ -35,16 +35,19 @@ def main() -> None:
 
     print(f"[Merge LoRA] Nạp tokenizer từ {args.lora_dir}...")
     tokenizer = AutoTokenizer.from_pretrained(args.lora_dir, src_lang="en_XX", tgt_lang="vi_VN")
-    forced_bos_id = tokenizer.lang_code_to_id["vi_VN"]
+    vi_lang_id = tokenizer.lang_code_to_id["vi_VN"]
 
     print(f"[Merge LoRA] Nạp base model {args.base_model} (dtype={dtype})...")
-    base_model = AutoModelForSeq2SeqLM.from_pretrained(args.base_model, torch_dtype=dtype)
+    base_model = AutoModelForSeq2SeqLM.from_pretrained(args.base_model, dtype=dtype)
 
     print(f"[Merge LoRA] Gắn adapter từ {args.lora_dir} và gọi merge_and_unload()...")
     peft_model = PeftModel.from_pretrained(base_model, args.lora_dir)
     merged_model = peft_model.merge_and_unload()
+    merged_model.config.decoder_start_token_id = vi_lang_id
+    merged_model.config.forced_bos_token_id = None
     if getattr(merged_model, "generation_config", None) is not None:
-        merged_model.generation_config.forced_bos_token_id = forced_bos_id
+        merged_model.generation_config.decoder_start_token_id = vi_lang_id
+        merged_model.generation_config.forced_bos_token_id = None
 
     merged_model.save_pretrained(args.output_dir)
     tokenizer.save_pretrained(args.output_dir)
@@ -58,9 +61,11 @@ def main() -> None:
         with torch.no_grad():
             generated = merged_model.generate(
                 **encoded,
-                forced_bos_token_id=forced_bos_id,
-                max_length=256,
+                decoder_start_token_id=vi_lang_id,
+                forced_bos_token_id=None,
+                max_new_tokens=256,
                 num_beams=4,
+                no_repeat_ngram_size=3,
             )
         preds = tokenizer.batch_decode(generated, skip_special_tokens=True)
         for src, pred in zip(sample_srcs, preds):
