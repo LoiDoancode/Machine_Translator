@@ -49,18 +49,6 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--use-lora", action="store_true", help="Fine-tune tiết kiệm VRAM bằng LoRA (peft)")
     parser.add_argument("--lora-r", type=int, default=16)
     parser.add_argument("--lora-alpha", type=int, default=32)
-    parser.add_argument(
-        "--lora-modules",
-        type=str,
-        default="q_proj,k_proj,v_proj,out_proj",
-        help="Các lớp Attention gắn LoRA, cách nhau bởi dấu phẩy (V2 cũ dùng q_proj,v_proj)",
-    )
-    parser.add_argument(
-        "--early-stopping-patience",
-        type=int,
-        default=2,
-        help="Dừng sớm sau N epoch eval_bleu không tăng (0 = tắt)",
-    )
     return parser.parse_args()
 
 
@@ -153,15 +141,13 @@ def main() -> None:
     if args.use_lora:
         from peft import LoraConfig, TaskType, get_peft_model
 
-        target_modules = [m.strip() for m in args.lora_modules.split(",") if m.strip()]
         lora_cfg = LoraConfig(
             task_type=TaskType.SEQ_2_SEQ_LM,
             r=args.lora_r,
             lora_alpha=args.lora_alpha,
             lora_dropout=0.05,
-            target_modules=target_modules,
+            target_modules=["q_proj", "v_proj"],
         )
-        print(f"[V2 Fine-tune] LoRA r={args.lora_r}, alpha={args.lora_alpha}, target_modules={target_modules}")
         model = get_peft_model(model, lora_cfg)
         model.print_trainable_parameters()
 
@@ -210,13 +196,6 @@ def main() -> None:
     # ---------------------------------------------------------------------
     # BƯỚC 5: DataCollator & Seq2SeqTrainer
     # ---------------------------------------------------------------------
-    callbacks = []
-    if args.early_stopping_patience > 0:
-        from transformers import EarlyStoppingCallback
-
-        callbacks.append(EarlyStoppingCallback(early_stopping_patience=args.early_stopping_patience))
-        print(f"[V2 Fine-tune] Bật EarlyStoppingCallback(patience={args.early_stopping_patience}) theo eval_bleu")
-
     data_collator = DataCollatorForSeq2Seq(tokenizer, model=model)
     trainer = Seq2SeqTrainer(
         model=model,
@@ -225,7 +204,6 @@ def main() -> None:
         eval_dataset=val_ds,
         data_collator=data_collator,
         compute_metrics=build_compute_metrics(tokenizer),
-        callbacks=callbacks,
     )
 
     resume_ckpt = resolve_resume_checkpoint(args.resume_from_checkpoint, args.output_dir)

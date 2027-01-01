@@ -16,7 +16,6 @@
 
 - **[Phan_cong_nhiem_vu_Transformer_from_Scratch.md](Phan_cong_nhiem_vu_Transformer_from_Scratch.md)** — Phân công chi tiết 3 thành viên (hướng V0/V1 Transformer from Scratch), Hợp đồng Tensor Shape và lộ trình 5 ngày.
 - **[task_assignment_v2_vinai.md](task_assignment_v2_vinai.md)** — Phân công chi tiết 3 thành viên theo hướng V2 Fine-tune `vinai/vinai-translate-en2vi-v2` (Data/Glossary · LoRA/FP16 · Benchmark/Demo).
-- **[v2_evaluation_report.md](v2_evaluation_report.md)** — Báo cáo đánh giá thật trên `legal_test` (`n=300`): so sánh định lượng & định tính V2 Zero-shot vs V2 Fine-tuned.
 - **[roadmap.md](roadmap.md)** — Năng lực hiện có, mốc chính và nguồn `§TODO` duy nhất (theo O7-B).
 - Tài liệu Word báo cáo/đề xuất gốc trong `docs/`:
   - `De_xuat_Du_an_Dich_may_Anh_Viet.docx`

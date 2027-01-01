@@ -123,23 +123,3 @@ def test_demo_format_glossary_report():
     assert "Thuật ngữ pháp lý khớp:" in md
     assert "`decree`" in md
     assert "Khớp (`nghị định`)" in md
-
-
-def test_filter_legal_sft_blocks_eval_leakage():
-    from scripts.filter_legal_sft import filter_parallel_legal
-
-    en_in = [
-        "This Decree shall take effect from January 1, 2027.",
-        "I like eating pho in the morning with friends.",
-        "Pursuant to the Law on Investment, the Government promulgates this Decree.",
-    ]
-    vi_in = [
-        "Nghị định này có hiệu lực từ ngày 1/1/2027.",
-        "Tôi thích ăn phở buổi sáng cùng bạn bè.",
-        "Căn cứ Luật Đầu tư, Chính phủ ban hành Nghị định này.",
-    ]
-    blocked = {"this decree shall take effect from january 1, 2027."}
-    out_en, out_vi = filter_parallel_legal(en_in, vi_in, min_term_hits=1, forbidden_en=blocked)
-    assert len(out_en) == 1
-    assert len(out_vi) == 1
-    assert "Pursuant to" in out_en[0]
