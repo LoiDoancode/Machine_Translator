@@ -1,81 +1,64 @@
-# Chạy fine-tune V2 trên Colab — bộ script dùng một lần
+# Chạy fine-tune V2 / V2.1 trên Colab — Runbook đầy đủ cho cả nhóm
 
-Mục đích: chạy `scripts/finetune_vinai_v2.py` trên GPU Colab T4 và giữ kết quả
-(config.json, tokenizer, trainer_state.json, adapter…) vào Google Drive để không mất.
+Mục đích: kiểm tra & lọc dữ liệu chuyên ngành Luật (Tùng), chạy `scripts/finetune_vinai_v2.py` + gộp LoRA (Lợi), và benchmark Zero-shot vs Fine-tuned (Hương) trên GPU Colab T4, lưu kết quả vào Google Drive.
 
-## Cách dùng (khoảng 5 phút)
+## Cách dùng
 
 ### Cell 1 — Chuẩn bị môi trường (chạy 1 lần)
 ```python
-# If the repo is private, create a GitHub token first (Settings → Developer settings)
 import os, getpass
 token = getpass.getpass("GitHub token (Paste; for public repos you can leave blank): ")
 repo_url = "https://github.com/LoiDoancode/Machine_Translator.git"
 if token:
     repo_url = repo_url.replace("https://", f"https://{token}@")
 !rm -rf Machine_Translator
-!git clone {repo_url}
+!git clone -b feat/v2-vinai-complete {repo_url}
 %cd Machine_Translator
-!pip install -q "transformers>=4.40" "datasets>=2.18" "peft>=0.10" "sacrebleu>=2.4" "accelerate>=0.30"
+!pip install -q "transformers>=4.40" "datasets>=2.18" "peft>=0.10" "sacrebleu>=2.4" "accelerate>=0.30" "gradio>=4.0"
 ```
 
-### Cell 2 — Mount Google Drive (chạy 1 lần)
+### Cell 2 — Mount Google Drive & lọc tập chuyên ngành Luật (V2.1 — Tùng)
 ```python
 from google.colab import drive
 drive.mount('/content/drive')
+
+# Nếu chưa có data/raw/*.en, tải bằng pipeline chuẩn ADR-MT-004:
+# !python scripts/download_legal_phomt.py
+!PYTHONPATH=. python scripts/check_v2_data.py --raw-dir data/raw --json-out /content/drive/MyDrive/vinai_v2_data_report.json
+!PYTHONPATH=. python scripts/filter_legal_sft.py --raw-dir data/raw --out-dir data/processed/legal_sft --min-term-hits 1
 ```
 
-### Cell 3 — Fine-tune (chạy sau Cell 1–2; T4 16GB đủ với --use-lora --fp16)
+### Cell 3 — Fine-tune V2.1 trên tập chuyên ngành Luật (Lợi)
 ```python
-!python scripts/finetune_vinai_v2.py \
-    --train-en data/raw/train.en --train-vi data/raw/train.vi \
-    --val-en data/raw/val.en --val-vi data/raw/val.vi \
-    --output-dir /content/drive/MyDrive/vinai_v2_legal \
-    --use-lora --fp16 --num-epochs 3
+!PYTHONPATH=. python scripts/finetune_vinai_v2.py \
+    --train-en data/processed/legal_sft/train_legal.en \
+    --train-vi data/processed/legal_sft/train_legal.vi \
+    --val-en data/processed/legal_sft/val_legal.en \
+    --val-vi data/processed/legal_sft/val_legal.vi \
+    --output-dir /content/drive/MyDrive/vinai_v2_1_legal \
+    --merge-and-save-dir /content/drive/MyDrive/vinai_v2_1_legal_merged \
+    --use-lora --lora-r 16 --lora-alpha 32 --lora-modules q_proj,k_proj,v_proj,out_proj \
+    --fp16 --learning-rate 5e-5 --num-epochs 5 --early-stopping-patience 2 \
+    --batch-size 8 --grad-accum-steps 4
 ```
-Theo dõi log: mỗi epoch in `eval_bleu` và `eval_chrf`; điểm BLEU là tiêu chí
-chọn model theo ADR-MT-002 (không dùng eval_loss).
+- Script tự khóa `decoder_start_token_id = tokenizer.lang_code_to_id["vi_VN"]` (và `forced_bos_token_id=None`, chuẩn mBART gốc của VinAI-v2).
+- Chọn best checkpoint theo `bleu` (`tokenize='13a'`, `ADR-MT-002`) và tự dừng sớm nếu sau `2` epoch `eval_bleu` không tăng (`--early-stopping-patience 2`).
+- Nếu Colab ngắt giữa chừng, chạy lại Cell 3 và thêm `--resume-from-checkpoint auto`.
 
-### Cell 4 — Sau khi chạy xong, kiểm tra kết quả trong Drive
+### Cell 4 — Benchmark so sánh V2 Zero-shot vs V2.1 Fine-tuned (Hương)
 ```python
-import os
-out = '/content/drive/MyDrive/vinai_v2_legal'
-print(sorted(os.listdir(out)))
-```
-Thư mục này phải chứa: `config.json`, `generation_config.json`,
-`tokenizer.json`, `tokenizer_config.json`, `vocab.json`, `trainer_state.json`,
-`adapter_config.json`, `adapter_model.safetensors` (khi dùng LoRA), và các
-`checkpoint-*/` trung gian.
-
-### Cell 5 — Gộp LoRA về model đầy đủ (bắt buộc nếu Cell 3 dùng --use-lora)
-```python
-import torch
-from peft import PeftModel
-from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
-
-base = "vinai/vinai-translate-en2vi-v2"
-lora = '/content/drive/MyDrive/vinai_v2_legal'
-merged_dir = '/content/drive/MyDrive/vinai_v2_legal_merged'
-
-tok = AutoTokenizer.from_pretrained(lora)
-base_m = AutoModelForSeq2SeqLM.from_pretrained(base, torch_dtype=torch.float16)
-model = PeftModel.from_pretrained(base_m, lora)
-model = model.merge_and_unload()
-model.save_pretrained(merged_dir)
-tok.save_pretrained(merged_dir)
-print("Saved:", merged_dir)
+!PYTHONPATH=. python benchmark_models.py \
+    --split legal_test --max-samples 300 \
+    --v2-base vinai/vinai-translate-en2vi-v2 \
+    --v2-finetuned /content/drive/MyDrive/vinai_v2_1_legal_merged \
+    --batch-size 16 \
+    --output-md /content/drive/MyDrive/benchmark_v2_1_comparison.md \
+    --output-csv /content/drive/MyDrive/benchmark_v2_1_comparison.csv \
+    --save-preds-dir /content/drive/MyDrive/preds_v2_1_comparison
 ```
 
-### Cell 6 — Tải về máy cá nhân
-Mỗi thư mục Drive: chuột phải → Download, hoặc kéo về thư mục dự án:
-`checkpoints/vinai_v2_legal/` (bản LoRA) và `checkpoints/vinai_v2_legal_merged/`
-(bản gộp — dùng bản này cho `benchmark_models.py`).
-Lưu ý thêm `checkpoints/` vào `.gitignore` nếu chưa có, vì trọng số model rất nặng.
-
-## Ghi chú
-- Nếu hết VRAM dù đã --use-lora: giảm `--batch-size 4 --grad-accum-steps 8`
-  và giữ nguyên effective batch.
-- Session Colab ngắt không sao — kết quả nằm trong Drive.
-- Muốn resume: truyền `--output-dir` trỏ đúng thư mục cũ và Trainer sẽ
-  tự tìm `checkpoint-*/` gần nhất (có thể cần thêm dòng `resume_from_checkpoint`
-  vào script nếu muốn tự động).
+### Cell 5 — Tải về máy cá nhân để chạy Demo (`app/demo.py`)
+Kéo thư mục `/content/drive/MyDrive/vinai_v2_1_legal_merged` về `checkpoints/vinai_v2_legal_merged/` (đã nằm trong `.gitignore`), rồi chạy local:
+```bash
+python app/demo.py --v2-finetuned checkpoints/vinai_v2_legal_merged
+```
